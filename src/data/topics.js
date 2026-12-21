@@ -345,7 +345,7 @@ class Dog extends Animal {       // Inheritance
     id: 'fundamental-rights',
     title: 'Fundamental Rights',
     subject: 'GK / Polity',
-    keywords: ['fundamental rights', 'maulik adhikar', 'adhikar', 'article 12', 'article 19', 'article 21', 'samvidhan ke adhikar'],
+    keywords: ['fundamental rights', 'fundamental right', 'fundemental', 'maulik adhikar', 'adhikar', 'article 12', 'article 19', 'article 21', 'samvidhan ke adhikar', 'rights'],
     analogy:
       'Jaise ghar ke niyam tumhe suraksha dete hain, waise hi Fundamental Rights desh ke har nagrik ko sarkar se suraksha dete hain — ye tumhare wo adhikar hain jo koi chheen nahi sakta.',
     simple:
