@@ -341,6 +341,63 @@ class Dog extends Animal {       // Inheritance
   speak() { return 'Bhow!'; }    // Polymorphism (overriding)
 }`,
   },
+  {
+    id: 'fundamental-rights',
+    title: 'Fundamental Rights',
+    subject: 'GK / Polity',
+    keywords: ['fundamental rights', 'maulik adhikar', 'adhikar', 'article 12', 'article 19', 'article 21', 'samvidhan ke adhikar'],
+    analogy:
+      'Jaise ghar ke niyam tumhe suraksha dete hain, waise hi Fundamental Rights desh ke har nagrik ko sarkar se suraksha dete hain — ye tumhare wo adhikar hain jo koi chheen nahi sakta.',
+    simple:
+      'Fundamental Rights Bharat ke Samvidhan ke Part III (Article 12-35) me diye gaye 6 maulik adhikar hain: 1) Samanta ka adhikar (14-18), 2) Swatantrata ka adhikar (19-22) — bolne, ghoomne, kaam karne ki azadi, 3) Shoshan ke khilaf adhikar (23-24), 4) Dharmik swatantrata (25-28), 5) Sanskritik aur shiksha sambandhi adhikar (29-30), 6) Samvaidhanik upchar ka adhikar (32) — adhikar tode jayein to seedha Supreme Court ja sakte ho. Dr. Ambedkar ne Article 32 ko Samvidhan ka "dil aur aatma" kaha tha.',
+    exam: [
+      'Fundamental Rights: Part III, Article 12-35, kul 6 adhikar.',
+      'Right to Equality (14-18), Right to Freedom (19-22), Right against Exploitation (23-24).',
+      'Right to Freedom of Religion (25-28), Cultural & Educational Rights (29-30), Constitutional Remedies (32).',
+      'Article 21: jeevan aur vyaktigat swatantrata ka adhikar — sabse bada adhikar.',
+      'Article 32 ko Dr. B.R. Ambedkar ne "heart and soul of the Constitution" kaha.',
+      'Right to Property (Article 31) 44th Amendment 1978 me hataya gaya, ab legal right hai (Article 300A).',
+    ],
+    interview:
+      'GK/interview me ye points kaam aayenge: Fundamental Rights America ke Bill of Rights se prerit hain. Ye absolute nahi hain — reasonable restrictions lag sakte hain. Emergency me Article 20 aur 21 ko chhod kar baaki suspend ho sakte hain. Article 21 ka vistaar Maneka Gandhi case (1978) se hua — privacy, shiksha, saaf hawa sab isme shamil maane gaye.',
+  },
+  {
+    id: 'photosynthesis',
+    title: 'Photosynthesis',
+    subject: 'Science',
+    keywords: ['photosynthesis', 'prakash sanshleshan', 'ped khana', 'chlorophyll'],
+    analogy:
+      'Ped ko ek chhoti si rasoi samjho — suraj ki roshni uski aag hai, patte uske bartan, aur hawa-pani uska saaman. Isi rasoi me ped apna khana banata hai.',
+    simple:
+      'Photosynthesis wo prakriya hai jisme hare ped suraj ki roshni, hawa se carbon dioxide (CO2) aur jadon se paani lekar apna khana (glucose) banate hain, aur oxygen bahar chhodte hain. Patton me hara rang chlorophyll hota hai jo roshni pakadta hai. Samikaran: 6CO2 + 6H2O + roshni -> C6H12O6 (glucose) + 6O2.',
+    exam: [
+      'Photosynthesis: 6CO2 + 6H2O --(sunlight, chlorophyll)--> C6H12O6 + 6O2.',
+      'Chlorophyll patton ke chloroplast me hota hai, roshni absorb karta hai.',
+      'Do charan: light reaction (ATP, NADPH bante hain) aur Calvin cycle (glucose banta hai).',
+      'Isi se hawa me oxygen aati hai — dharti par jeevan ka aadhar.',
+    ],
+    interview:
+      'Interview/GK point: photosynthesis prithvi par lagbhag saari urja ka mool srot hai — khana, lakdi, koyla, petrol sab isi se aaya. Rate roshni, CO2 aur temperature par nirbhar karta hai (limiting factors).',
+  },
+  {
+    id: 'mughal-samrajya',
+    title: 'Mughal Samrajya',
+    subject: 'History',
+    keywords: ['mughal', 'mughal samrajya', 'babur', 'akbar', 'aurangzeb', 'bahadur shah'],
+    analogy:
+      'Mughal samrajya ek bade ped jaisa tha — Babur ne beej boya, Akbar ke samay ped sabse bada hua, Aurangzeb ke baad jad kamzor padti gayi aur 1857 me ped gir gaya.',
+    simple:
+      'Mughal samrajya 1526 me Babur ne Panipat ki pehli ladai jeet kar sthapit kiya. Akbar (1556-1605) sabse mahaan samrat maane jate hain. Aurangzeb (1658-1707) ke baad samrajya kamzor pad gaya — Maratha, Sikh aur kshetriya shaktiyan ubhri, aur Angrez (British East India Company) taakat pakadte gaye. 1857 ke vidroh ke baad aakhiri samrat Bahadur Shah Zafar ko Rangoon bhej diya gaya aur Mughal samrajya ka ant ho gaya.',
+    exam: [
+      'Sthapna: 1526, Babur, Panipat ki pehli ladai (Ibrahim Lodi ko haraya).',
+      'Prasiddh samrat: Babur, Humayun, Akbar, Jahangir, Shah Jahan, Aurangzeb.',
+      'Akbar: Din-i-Ilahi, Mansabdari pratha, sabse bada vistaar.',
+      'Shah Jahan: Taj Mahal (1632-1653).',
+      'Ant: 1857, Bahadur Shah Zafar aakhiri samrat, Rangoon nirvasit.',
+    ],
+    interview:
+      'GK point: Mughal kaal ki den — sthapatya (Taj Mahal, Lal Qila), prashasan (Mansabdari, zabt bhoomi vyavastha), aur sanskritik sangam. Patan ke kaaran: Aurangzeb ki neetiyan, uttaradhikar ke jhagde, Maratha shakti aur Angrezon ka uday.',
+  },
 ];
 
 // Subject list UI chips ke liye
