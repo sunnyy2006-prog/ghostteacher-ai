@@ -11,6 +11,8 @@ with follow-up thinking).
 
 Built by **Sudhanshu Tomar**, B.Tech CSE (AI & ML) student, as a major project.
 
+**🔴 Live demo:** [ghostteacher-ai.vercel.app](https://ghostteacher-ai.vercel.app)
+
 ## ✨ Features
 
 - **Hinglish doubt chat** — ask in Hindi / Hinglish / English; answers come
@@ -22,8 +24,11 @@ Built by **Sudhanshu Tomar**, B.Tech CSE (AI & ML) student, as a major project.
   Computer Networks (TCP vs UDP, OSI model), ML (overfitting, gradient
   descent), JavaScript (closures & promises) and OOP pillars — each with
   analogy, exam points, interview notes and code where relevant.
-- **Honest fallback** — if a topic is not in the library yet, GhostTeacher
-  says so clearly and suggests related topics instead of making up an answer.
+- **Real AI answers** — open-ended questions are answered by Google Gemini
+  through a secure serverless backend (`/api/chat` on Vercel). The API key
+  stays on the server and is never exposed to visitors.
+- **Honest fallback** — if the AI is busy or unavailable, GhostTeacher falls
+  back to its built-in topic library instead of breaking.
 - **Quiz mode** — subject-wise MCQs (DSA, DBMS, OS, ML) with instant
   feedback and Hinglish explanations for every answer.
 - **Bookmarks & doubt history** — save topics for revision; everything
@@ -37,14 +42,16 @@ Built by **Sudhanshu Tomar**, B.Tech CSE (AI & ML) student, as a major project.
 | -------- | ------------------------------------------- |
 | Frontend | React 18 + Vite                             |
 | Styling  | Plain CSS (dark magical-classroom theme)    |
-| Engine   | Keyword / NLP-style topic-matching engine   |
+| AI       | Google Gemini via Vercel serverless function |
+| Fallback | Built-in topic-matching engine (14 topics)  |
+| Hosting  | Vercel                                      |
 | Storage  | Browser `localStorage` (bookmarks, history) |
 | Voice    | Web Speech API (`speechSynthesis`)          |
 
-> **Honest note:** the doubt engine is a transparent, on-device
-> topic-matching system over a curated knowledge base — it does not call a
-> cloud LLM. That keeps it free, fast, offline-friendly and predictable,
-> and it never hallucinates an answer it does not know.
+> **How it works:** questions first go to the Gemini-powered backend for a
+> full AI answer in Hinglish. If the backend is unreachable or rate-limited,
+> the app automatically falls back to its curated on-device topic engine, so
+> students always get an answer.
 
 ## 🚀 How to Run
 
@@ -73,6 +80,8 @@ npm run preview   # preview the production build
 
 ```
 ghostteacher-ai/
+├── api/
+│   └── chat.js             # Serverless Gemini backend (key stays server-side)
 ├── index.html              # Vite entry page
 ├── package.json
 ├── vite.config.js
@@ -87,15 +96,15 @@ ghostteacher-ai/
 
 **How a doubt is answered**
 
-1. The student's question is lower-cased and scored against every topic's
-   title and keyword list (`findTopic` in `src/App.jsx`).
-2. The best-scoring topic wins; if nothing matches, an honest fallback
-   message with topic suggestions is shown.
-3. The answer is rendered at the selected level — analogy + simple
-   explanation, exam points, or interview-depth notes — with a code snippet
-   where relevant.
-4. The doubt is saved to history, and the topic can be bookmarked for
-   revision. Both persist in `localStorage`.
+1. The question is sent to `/api/chat`, a Vercel serverless function that
+   calls Google Gemini with a Hinglish-teacher system prompt at the selected
+   explanation level. The API key lives only in a server environment
+   variable.
+2. The AI answer is rendered with formatted headings, bullet points and
+   code blocks, with listen (voice) and copy actions.
+3. If the backend is busy or unavailable, the built-in topic engine answers
+   from its curated knowledge base (keyword matching in `src/App.jsx`), and
+   topic answers can be bookmarked for revision.
 
 **Adding a new topic** is as simple as adding one object to
 `src/data/topics.js` with `title`, `subject`, `keywords`, `analogy`,
@@ -113,8 +122,6 @@ magical-classroom UI, floating ghost mascot, chat, quiz and revision tabs._
 
 ## 🔮 Future Scope
 
-- Connect a real LLM API for open-ended questions beyond the library,
-  keeping the curated engine as an offline fallback.
 - Photo doubt solving: upload a question photo, extract text with OCR,
   then explain it.
 - More subjects and topics (compiler design, TOC, engineering maths) and a
