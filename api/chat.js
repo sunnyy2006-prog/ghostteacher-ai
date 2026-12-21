@@ -48,7 +48,11 @@ export default async function handler(req, res) {
   let lastStatus = 0;
   let lastError = '';
 
-  for (const model of MODELS) {
+  // Two rounds: free-tier models often return 503 under high demand,
+  // and a short wait + retry usually succeeds.
+  for (let round = 0; round < 2 && !(response && response.ok); round++) {
+    if (round > 0) await new Promise((r) => setTimeout(r, 3000));
+    for (const model of MODELS) {
     try {
       response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -77,6 +81,7 @@ export default async function handler(req, res) {
       // but 404 (model not found) will. Continue either way; it's cheap.
     } catch {
       lastStatus = 0;
+    }
     }
   }
 
