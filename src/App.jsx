@@ -60,6 +60,61 @@ function answerFor(topic, level) {
   return `${topic.analogy}\n\n${topic.simple}`;
 }
 
+// AI jawab ko sundar format me dikhao: **bold**, bullet points,
+// headings aur code blocks samjho, baaki plain text.
+function renderInline(text, keyPrefix) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={`${keyPrefix}-${i}`}>{part.slice(2, -2)}</strong>
+    ) : (
+      <span key={`${keyPrefix}-${i}`}>{part}</span>
+    ),
+  );
+}
+
+function RichText({ text }) {
+  const blocks = String(text).split(/```/);
+  return (
+    <div className="rich">
+      {blocks.map((block, bi) => {
+        if (bi % 2 === 1) {
+          return <pre key={bi}>{block.replace(/^[a-z]+\n/, '')}</pre>;
+        }
+        const lines = block.split('\n');
+        const out = [];
+        let bullets = [];
+        const flush = (key) => {
+          if (bullets.length) {
+            out.push(
+              <ul key={key}>
+                {bullets.map((b, j) => (
+                  <li key={j}>{renderInline(b, `${key}-${j}`)}</li>
+                ))}
+              </ul>,
+            );
+            bullets = [];
+          }
+        };
+        lines.forEach((line, li) => {
+          const t = line.trim();
+          if (!t) return;
+          if (/^[-•*]\s+/.test(t)) {
+            bullets.push(t.replace(/^[-•*]\s+/, ''));
+          } else if (/^#{1,3}\s+/.test(t)) {
+            flush(`f${bi}-${li}`);
+            out.push(<h4 key={li}>{renderInline(t.replace(/^#{1,3}\s+/, ''), li)}</h4>);
+          } else {
+            flush(`f${bi}-${li}`);
+            out.push(<p key={li}>{renderInline(t, li)}</p>);
+          }
+        });
+        flush(`end${bi}`);
+        return <div key={bi}>{out}</div>;
+      })}
+    </div>
+  );
+}
+
 export default function App() {
   const [tab, setTab] = useState('ask'); // ask | quiz | revision
   const [level, setLevel] = useState('simple');
@@ -67,9 +122,10 @@ export default function App() {
   const [messages, setMessages] = useState([
     {
       from: 'ghost',
-      text: 'Namaste bhai, main GhostTeacher hoon. Koi bhi B.Tech doubt Hinglish me puchho — jaise "bhai deadlock samjhao" ya "recursion kya hota hai". Main example ke saath samjhaunga.',
+      text: 'Namaste bhai, main GhostTeacher hoon 👻 Kuch bhi puchho — B.Tech doubt, maths, science, history, career — main Hinglish me example ke saath samjhaunga. Neeche example chips bhi hain, ek tap karke try karo!',
     },
   ]);
+  const [thinking, setThinking] = useState(false);
   const [bookmarks, setBookmarks] = useState(() => load('gt-bookmarks', []));
   const [history, setHistory] = useState(() => load('gt-history', []));
   const chatEndRef = useRef(null);
@@ -97,6 +153,8 @@ export default function App() {
     if (!q) return;
     const userMsg = { from: 'user', text: q };
     setInput('');
+    setMessages((m) => [...m, userMsg]);
+    setThinking(true);
 
     // Pehle backend AI se puchho (Vercel serverless /api/chat).
     // Agar backend na ho (local dev / static hosting), to neeche
@@ -117,11 +175,8 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         if (data.answer) {
-          setMessages((m) => [
-            ...m,
-            userMsg,
-            { from: 'ghost', text: data.answer },
-          ]);
+          setMessages((m) => [...m, { from: 'ghost', text: data.answer }]);
+          setThinking(false);
           return;
         }
       }
@@ -134,20 +189,18 @@ export default function App() {
       // Imaandaar fallback: jo nahi jaante, wo saaf bolo
       setMessages((m) => [
         ...m,
-        userMsg,
         {
           from: 'ghost',
-          text: 'Bhai, ye topic abhi meri library me nahi hai, aur main jhootha jawab nahi dunga. Neeche diye topics me se koi chun lo, ya sawal dusre shabdon me puchho — jaise "deadlock", "normalization", "tcp udp".',
+          text: 'Bhai, AI abhi busy hai aur ye topic meri library me bhi nahi hai, aur main jhootha jawab nahi dunga. Neeche diye topics me se koi chun lo, ya sawal dusre shabdon me puchho — jaise "deadlock", "normalization", "tcp udp".',
           suggestions: TOPICS.slice(0, 6),
         },
       ]);
-      setInput('');
+      setThinking(false);
       return;
     }
 
     setMessages((m) => [
       ...m,
-      userMsg,
       {
         from: 'ghost',
         topicId: topic.id,
@@ -159,7 +212,7 @@ export default function App() {
     setHistory((h) =>
       [{ topicId: topic.id, title: topic.title, at: Date.now() }, ...h].slice(0, 30),
     );
-    setInput('');
+    setThinking(false);
   }
 
   function toggleBookmark(topicId) {
@@ -219,7 +272,7 @@ export default function App() {
             {messages.map((msg, i) => (
               <div key={i} className={`bubble ${msg.from}`}>
                 {msg.title && <h3>{msg.title}</h3>}
-                {msg.text && <p>{msg.text}</p>}
+                {msg.text && (msg.from === 'ghost' ? <RichText text={msg.text} /> : <p>{msg.text}</p>)}
                 {Array.isArray(msg.body) ? (
                   <ul>
                     {msg.body.map((point, j) => (
@@ -240,6 +293,12 @@ export default function App() {
                     ))}
                   </div>
                 )}
+                {msg.from === 'ghost' && msg.text && (
+                  <div className="actions">
+                    <button onClick={() => speak(msg.text.replace(/\*\*/g, ''))}>🔊 Suno</button>
+                    <button onClick={() => navigator.clipboard?.writeText(msg.text)}>📋 Copy</button>
+                  </div>
+                )}
                 {msg.topicId && (
                   <div className="actions">
                     <button onClick={() => speak(msg.body)}>🔊 Suno</button>
@@ -250,6 +309,12 @@ export default function App() {
                 )}
               </div>
             ))}
+            {thinking && (
+              <div className="bubble ghost thinking" aria-live="polite">
+                <span className="dot" /><span className="dot" /><span className="dot" />
+                <span className="thinking-text">GhostTeacher soch raha hai…</span>
+              </div>
+            )}
             <div ref={chatEndRef} />
           </section>
 
@@ -266,7 +331,9 @@ export default function App() {
               placeholder="Apna doubt likho… jaise: bhai deadlock samjhao"
               aria-label="Apna doubt likho"
             />
-            <button type="submit">Puchho</button>
+            <button type="submit" disabled={thinking || !input.trim()}>
+              {thinking ? '…' : 'Puchho'}
+            </button>
           </form>
 
           <div className="chips">
@@ -294,9 +361,12 @@ export default function App() {
 
       <footer>
         <p>
-          GhostTeacher AI — on-device knowledge engine. Exam se pehle jawab apne notes
-          se zaroor verify kar lena.
+          Built by <strong>Sudhanshu Tomar</strong> ·{' '}
+          <a href="https://github.com/sunnyy2006-prog/ghostteacher-ai" target="_blank" rel="noreferrer">GitHub</a>
+          {' · '}
+          <a href="https://www.sudhanshu.engineer" target="_blank" rel="noreferrer">Portfolio</a>
         </p>
+        <p>Exam se pehle jawab apne notes se zaroor verify kar lena.</p>
       </footer>
     </div>
   );
