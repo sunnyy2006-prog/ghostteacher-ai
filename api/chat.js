@@ -42,25 +42,42 @@ export default async function handler(req, res) {
     { role: 'user', parts: [{ text: question }] },
   ];
 
-  try {
-    const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
-        }),
-      },
-    );
+  // Try models in order: a key may not have access to the newest model.
+  const MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+  let response = null;
+  let lastStatus = 0;
 
-    if (!response.ok) {
-      return res.status(502).json({ error: 'AI service error' });
+  for (const model of MODELS) {
+    try {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
+          }),
+        },
+      );
+      if (response.ok) break;
+      lastStatus = response.status;
+      // 400/403 usually means key problem — trying other models won't help,
+      // but 404 (model not found) will. Continue either way; it's cheap.
+    } catch {
+      lastStatus = 0;
+    }
+  }
+
+  try {
+    if (!response || !response.ok) {
+      return res
+        .status(502)
+        .json({ error: 'AI service error', upstreamStatus: lastStatus });
     }
 
     const data = await response.json();
