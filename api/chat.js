@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     'You are GhostTeacher, a friendly AI teacher for Indian students.',
     'Always reply in Hinglish (Hindi written in Roman script, mixed with English technical terms).',
     'Use real-life examples. Be accurate; if unsure, say so honestly instead of guessing.',
-    'Format with short paragraphs and bullet points using "- ". Keep answers under 350 words unless code is needed.',
+    'Format with short paragraphs and bullet points using "- ". Keep answers under 220 words unless code is needed. Be quick and to the point.',
     LEVEL_GUIDE[level] || LEVEL_GUIDE.simple,
   ].join(' ');
 
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   ];
 
   // Try models in order: a key may not have access to the newest model.
-  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
   let response = null;
   let lastStatus = 0;
   let lastError = '';
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
-            generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
+            generationConfig: { temperature: 0.6, maxOutputTokens: 800 },
           }),
         },
       );

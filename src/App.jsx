@@ -140,12 +140,32 @@ export default function App() {
   function speak(text) {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(
-      Array.isArray(text) ? text.join('. ') : text,
-    );
-    utter.lang = 'hi-IN';
-    utter.rate = 0.95;
-    window.speechSynthesis.speak(utter);
+    // Markdown aur symbols hatao, warna voice ajeeb padhta hai
+    const clean = (Array.isArray(text) ? text.join('. ') : String(text))
+      .replace(/```[\s\S]*?```/g, ' code screen par dekho. ')
+      .replace(/\*\*/g, '')
+      .replace(/[#>*_`]/g, '')
+      .replace(/^[-•]\s+/gm, '')
+      .replace(/\n+/g, '. ')
+      .replace(/\.\s*\./g, '.')
+      .trim();
+    // Hindi voice chuno agar mile, warna Indian English
+    const voices = window.speechSynthesis.getVoices();
+    const voice =
+      voices.find((v) => v.lang === 'hi-IN') ||
+      voices.find((v) => v.lang && v.lang.startsWith('hi')) ||
+      voices.find((v) => v.lang === 'en-IN') ||
+      null;
+    // Lambe jawab ko chhote tukdon me bolo — beech me rukta nahi hai
+    const chunks = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+    for (const chunk of chunks) {
+      const utter = new SpeechSynthesisUtterance(chunk.trim());
+      utter.lang = voice ? voice.lang : 'hi-IN';
+      if (voice) utter.voice = voice;
+      utter.rate = 0.92;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
   }
 
   async function ask(question) {
