@@ -426,3 +426,24 @@ footer a:hover { text-decoration: underline; }
   .ghost { font-size: 52px; }
   .askbar button { padding: 12px 18px; }
 }
+
+/* ---------- Compact text v3 ---------- */
+body { font-size: 15px; }
+.hero { padding-top: 22px; }
+.ghost { font-size: 44px; }
+.hero h1 { font-size: clamp(26px, 5vw, 36px); }
+.hero p { font-size: 14px; margin-bottom: 14px; }
+.level { padding: 6px 13px; font-size: 13px; }
+.tabs { margin: 16px 0 12px; }
+.tabs button { padding: 10px; font-size: 14px; }
+.chip-static { font-size: 12px; padding: 3px 10px; }
+.chips button { font-size: 13px; padding: 6px 12px; }
+.bubble { padding: 12px 14px; font-size: 14.5px; line-height: 1.6; }
+.bubble h3 { font-size: 15px; }
+.rich h4 { font-size: 14.5px; }
+.bubble pre { font-size: 12.5px; }
+.askbar input { font-size: 14.5px; padding: 10px 14px; }
+.askbar button { font-size: 14px; padding: 10px 20px; }
+.card { padding: 16px; font-size: 14.5px; }
+.option { font-size: 14px; padding: 11px 14px; }
+footer { font-size: 12.5px; }
