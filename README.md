@@ -136,3 +136,16 @@ and Technology (expected 2028)
 ## 📄 License
 
 MIT — see [LICENSE](LICENSE).
+
+## Deploy with AI backend (Vercel)
+
+The chat calls a serverless function at `/api/chat` that talks to Google Gemini.
+The API key stays on the server — it is never exposed to visitors.
+
+1. Get a free Gemini API key: https://aistudio.google.com/apikey
+2. Go to https://vercel.com/new and import this GitHub repository.
+3. In **Environment Variables**, add `GEMINI_API_KEY` with your key.
+4. Click **Deploy**. Vercel builds the Vite app and the `/api/chat` function together.
+
+Without the key (or on static-only hosting), the app automatically falls back
+to its built-in topic engine, so it never breaks.

@@ -92,12 +92,44 @@ export default function App() {
     window.speechSynthesis.speak(utter);
   }
 
-  function ask(question) {
+  async function ask(question) {
     const q = question.trim();
     if (!q) return;
-    const topic = findTopic(q);
     const userMsg = { from: 'user', text: q };
+    setInput('');
 
+    // Pehle backend AI se puchho (Vercel serverless /api/chat).
+    // Agar backend na ho (local dev / static hosting), to neeche
+    // built-in topic engine fallback chalega.
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q,
+          level,
+          history: messages.slice(-6).map((m) => ({
+            from: m.from,
+            text: m.text || m.body || '',
+          })),
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.answer) {
+          setMessages((m) => [
+            ...m,
+            userMsg,
+            { from: 'ghost', text: data.answer },
+          ]);
+          return;
+        }
+      }
+    } catch {
+      // backend unavailable — fallback below
+    }
+
+    const topic = findTopic(q);
     if (!topic) {
       // Imaandaar fallback: jo nahi jaante, wo saaf bolo
       setMessages((m) => [
