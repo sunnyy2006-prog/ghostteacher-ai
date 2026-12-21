@@ -53,6 +53,7 @@ export default async function handler(req, res) {
   ];
   let response = null;
   let lastStatus = 0;
+  let lastError = '';
 
   for (const model of MODELS) {
     try {
@@ -73,6 +74,12 @@ export default async function handler(req, res) {
       );
       if (response.ok) break;
       lastStatus = response.status;
+      try {
+        const errBody = await response.clone().json();
+        lastError = String(errBody?.error?.message || '').slice(0, 300);
+      } catch {
+        lastError = '';
+      }
       // 400/403 usually means key problem — trying other models won't help,
       // but 404 (model not found) will. Continue either way; it's cheap.
     } catch {
@@ -84,7 +91,11 @@ export default async function handler(req, res) {
     if (!response || !response.ok) {
       return res
         .status(502)
-        .json({ error: 'AI service error', upstreamStatus: lastStatus });
+        .json({
+          error: 'AI service error',
+          upstreamStatus: lastStatus,
+          upstreamMessage: lastError,
+        });
     }
 
     const data = await response.json();
