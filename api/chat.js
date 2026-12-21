@@ -43,14 +43,7 @@ export default async function handler(req, res) {
   ];
 
   // Try models in order: a key may not have access to the newest model.
-  const MODELS = [
-    'gemini-3.5-flash-lite',
-    'gemini-3.8-flash',
-    'gemini-flash-latest',
-    'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-    'gemini-2.0-flash',
-  ];
+  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
   let response = null;
   let lastStatus = 0;
   let lastError = '';
