@@ -6,8 +6,8 @@
 // - Streaming: the answer is sent to the browser word-by-word as Gemini
 //   generates it, so the student sees the reply start almost immediately
 //   instead of waiting for the full answer.
-// - thinkingLevel "minimal": Gemini 3.x models think before answering by
-//   default; minimal thinking makes simple teaching answers much faster.
+// - thinkingLevel "low": Gemini 3.x models think before answering by
+//   default; low thinking makes simple teaching answers much faster.
 // - Short history + a hard timeout per model, so a busy free-tier model
 //   can never hang the reply for minutes.
 
@@ -46,7 +46,7 @@ function buildBody({ question, level, history }, withThinking) {
     maxOutputTokens: MAX_TOKENS[level] || MAX_TOKENS.simple,
   };
   if (withThinking) {
-    generationConfig.thinkingConfig = { thinkingLevel: 'minimal' };
+    generationConfig.thinkingConfig = { thinkingLevel: 'low' };
   }
 
   return {
@@ -94,7 +94,7 @@ async function streamAnswer(req, res, { apiKey, question, level, history }) {
   let lastError = '';
 
   for (const model of MODELS) {
-    // First try with minimal thinking; if a model rejects that option
+    // First try with low thinking; if a model rejects that option
     // (HTTP 400), retry the same model without it before giving up.
     for (const withThinking of [true, false]) {
       let response;
