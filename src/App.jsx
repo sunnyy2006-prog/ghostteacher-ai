@@ -180,28 +180,59 @@ export default function App() {
     // Agar backend na ho (local dev / static hosting), to neeche
     // built-in topic engine fallback chalega.
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 35000);
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           question: q,
           level,
-          history: messages.slice(-6).map((m) => ({
+          stream: true,
+          history: messages.slice(-4).map((m) => ({
             from: m.from,
-            text: m.text || m.body || '',
+            text: String(m.text || m.body || '').slice(0, 800),
           })),
         }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.answer) {
-          setMessages((m) => [...m, { from: 'ghost', text: data.answer }]);
+
+      if (res.ok && res.body) {
+        // Streaming reply: jawab shabd-shabd karke screen par aata hai,
+        // poora jawab banne ka wait nahi karna padta.
+        const streamId = `stream-${Date.now()}`;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let answer = '';
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          if (!chunk) continue;
+          if (!answer) {
+            setThinking(false);
+            setMessages((m) => [...m, { from: 'ghost', id: streamId, text: chunk }]);
+          } else {
+            setMessages((m) =>
+              m.map((msg) =>
+                msg.id === streamId ? { ...msg, text: msg.text + chunk } : msg,
+              ),
+            );
+          }
+          answer += chunk;
+        }
+        clearTimeout(timer);
+        if (answer.trim()) {
           setThinking(false);
           return;
         }
+        // Khali stream aaya to placeholder hata kar fallback chalao.
+        setMessages((m) => m.filter((msg) => msg.id !== streamId));
+      } else {
+        clearTimeout(timer);
       }
     } catch {
-      // backend unavailable — fallback below
+      // backend unavailable / timeout — fallback below
     }
 
     const topic = findTopic(q);
