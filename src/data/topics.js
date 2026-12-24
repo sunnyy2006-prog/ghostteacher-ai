@@ -398,6 +398,121 @@ class Dog extends Animal {       // Inheritance
     interview:
       'GK point: Mughal kaal ki den — sthapatya (Taj Mahal, Lal Qila), prashasan (Mansabdari, zabt bhoomi vyavastha), aur sanskritik sangam. Patan ke kaaran: Aurangzeb ki neetiyan, uttaradhikar ke jhagde, Maratha shakti aur Angrezon ka uday.',
   },
+  {
+    id: 'locking-mechanism',
+    title: 'Locking Mechanism (DBMS)',
+    subject: 'DBMS',
+    keywords: ['locking', 'locking mechanism', 'lock', 'shared lock', 'exclusive lock', 'two phase locking', '2pl', 'lock manager'],
+    analogy:
+      'Bathroom ka darwaza samjho — andar wala lock laga deta hai, bahar wala wait karta hai. Database me bhi ek transaction data par lock laga deta hai taaki dusra usi time use badal na de.',
+    simple:
+      'Locking mechanism DBMS ka tareeka hai jisse ek hi data ko ek time par sirf ek transaction badal sakta hai. Shared lock (S) sirf padhne ke liye hota hai — kai log ek saath padh sakte hain. Exclusive lock (X) likhne ke liye hota hai — us time koi aur na padh sakta hai na likh. Isse data corrupt nahi hota jab kai users ek saath kaam karte hain, jaise IRCTC par seat booking ke time seat lock ho jati hai.',
+    exam: [
+      'Lock: permission to access a data item; lock manager grants/releases locks.',
+      'Shared (S) lock: read-only, many transactions can hold it together.',
+      'Exclusive (X) lock: read + write, only one transaction at a time.',
+      'Two-Phase Locking (2PL): growing phase (locks acquire) then shrinking phase (locks release) — guarantees serializability.',
+      'Strict 2PL: X locks held till commit — avoids cascading rollback.',
+      'Locking can cause deadlock; handled by wait-die / wound-wait or deadlock detection.',
+    ],
+    interview:
+      'Interview point: 2PL serializability guarantee karta hai lekin deadlock la sakta hai. Strict 2PL practical hai kyunki cascading rollback nahi hota. Follow-up: "Lock granularity kya hai?" — row-level lock zyada concurrency deta hai, table-level lock simple hai lekin slow. Optimistic concurrency control locking ka alternative hai jab conflict kam ho.',
+  },
+  {
+    id: 'acid-properties',
+    title: 'ACID Properties',
+    subject: 'DBMS',
+    keywords: ['acid', 'atomicity', 'consistency', 'isolation', 'durability', 'transaction properties'],
+    analogy:
+      'Bank transfer samjho — tumhare account se paise kate aur dost ke account me aaye, dono kaam ek saath hone chahiye. Beech me bijli chali jaye to paise gayab nahi hone chahiye.',
+    simple:
+      'ACID transaction ki chaar guarantees hain. Atomicity: poora kaam hoga ya bilkul nahi. Consistency: database hamesha sahi state me rahega. Isolation: ek saath chalne wale transactions ek dusre ko disturb nahi karenge. Durability: commit ke baad data permanent, crash ke baad bhi nahi udega.',
+    exam: [
+      'Atomicity: all-or-nothing; partial transaction is rolled back.',
+      'Consistency: transaction takes DB from one valid state to another.',
+      'Isolation: concurrent transactions appear to run one by one (serializable).',
+      'Durability: committed changes survive crashes (write-ahead log).',
+      'Example: bank transfer debit + credit must both happen or neither.',
+    ],
+    interview:
+      'Interview me bank transfer example se samjhao, phir bolo isolation levels (read committed, repeatable read, serializable) performance vs correctness ka trade-off hain. NoSQL me aksar BASE model hota hai — eventual consistency, ACID se halka.',
+  },
+  {
+    id: 'process-thread',
+    title: 'Process vs Thread',
+    subject: 'OS',
+    keywords: ['process', 'thread', 'process vs thread', 'multithreading', 'context switch'],
+    analogy:
+      'Process ek poora ghar hai, thread us ghar ke andar ke log hain — sab ek hi kitchen (memory) share karte hain, isliye kaam tez hota hai lekin ek ki galti sabko pareshan kar sakti hai.',
+    simple:
+      'Process ek running program hai jiska apna alag memory space hota hai. Thread process ke andar ki chhoti execution unit hai — ek process ke saare threads memory share karte hain. Isliye threads banana aur switch karna sasta hai, lekin ek thread crash ho to poora process gir sakta hai.',
+    exam: [
+      'Process: independent memory space; Thread: shares memory with sibling threads.',
+      'Thread creation/context switch is cheaper than process.',
+      'Processes communicate via IPC; threads via shared memory.',
+      'One thread crash can crash the whole process; process crash is isolated.',
+      'Example: browser tabs = processes, download + UI in one app = threads.',
+    ],
+    interview:
+      'Follow-up ready rakho: "Multithreading kab use karoge?" — I/O wait zyada ho ya parallel tasks hon. Race condition shared memory ki sabse badi dikkat hai, isliye mutex/semaphore lagta hai.',
+  },
+  {
+    id: 'cpu-scheduling',
+    title: 'CPU Scheduling',
+    subject: 'OS',
+    keywords: ['cpu scheduling', 'scheduling', 'fcfs', 'sjf', 'round robin', 'priority scheduling', 'gantt'],
+    analogy:
+      'Ek hi counter par line lagi hai — kaun pehle jayega, ye decide karna hi scheduling hai. Pehle aaya pehle gaya (FCFS), chhota kaam pehle (SJF), ya sabko baari-baari thoda time (Round Robin).',
+    simple:
+      'CPU ek time par ek hi process chala sakta hai, lekin processes bahut saare hote hain. Scheduling algorithm decide karta hai ki CPU kisko, kab aur kitni der milega. FCFS simple hai, SJF average waiting time sabse kam deta hai, Round Robin sabko time quantum dekar fair rehta hai.',
+    exam: [
+      'FCFS: first come first served; simple but convoy effect.',
+      'SJF: shortest job first; minimum average waiting time, starvation possible.',
+      'Round Robin: fixed time quantum, preemptive, good response time.',
+      'Priority scheduling: higher priority first; aging solves starvation.',
+      'Terms: burst time, waiting time, turnaround time = completion - arrival.',
+    ],
+    interview:
+      'Numerical sawal pakka aata hai — Gantt chart bana kar waiting/turnaround time nikalna practice karo. Preemptive vs non-preemptive ka farq aur starvation/aging zaroor samjhao.',
+  },
+  {
+    id: 'semaphore-mutex',
+    title: 'Semaphore & Mutex',
+    subject: 'OS',
+    keywords: ['semaphore', 'mutex', 'critical section', 'race condition', 'synchronization', 'wait signal'],
+    analogy:
+      'Mutex ek bathroom ki ek chaabi hai — jiske paas chaabi, wahi andar. Semaphore parking ke slots jaisa hai — jitne slot khali, utni gaadi andar.',
+    simple:
+      'Jab kai threads ek hi shared data ko ek saath badalne lagein to race condition hoti hai. Mutex ek lock hai jo ek time par ek hi thread ko critical section me jaane deta hai. Semaphore ek counter hai — counting semaphore N threads ko ek saath allow kar sakta hai, binary semaphore mutex jaisa kaam karta hai.',
+    exam: [
+      'Critical section: code accessing shared resources; needs mutual exclusion.',
+      'Mutex: locking mechanism, owner thread unlocks it.',
+      'Semaphore: signalling mechanism with wait() (P) and signal() (V).',
+      'Binary semaphore: 0/1; Counting semaphore: N resources.',
+      'Producer-consumer problem is the classic semaphore example.',
+    ],
+    interview:
+      'Mutex vs semaphore ka farq ownership se samjhao: mutex jisme lock kiya wahi unlock karega, semaphore koi bhi signal kar sakta hai. Deadlock ki chaar conditions bhi saath me revise kar lo.',
+  },
+  {
+    id: 'indexing-btree',
+    title: 'Indexing & B+ Tree',
+    subject: 'DBMS',
+    keywords: ['indexing', 'index', 'b+ tree', 'b tree', 'btree', 'database index'],
+    analogy:
+      'Kitaab ke peeche wala index samjho — poori kitaab nahi padhni padti, seedha page number mil jata hai. Database index bhi wahi karta hai.',
+    simple:
+      'Bina index ke database ko har row check karni padti hai (full table scan). Index ek alag data structure hai jo value se seedha row tak pahuncha deta hai. Zyada tar databases B+ tree index use karte hain kyunki wo disk par kam reads me search kar deta hai aur range query (jaise salary 50000 se 80000) bhi tez hoti hai.',
+    exam: [
+      'Index speeds up SELECT/WHERE but slows INSERT/UPDATE slightly.',
+      'B+ tree: all data pointers in leaf nodes, leaves linked for range scans.',
+      'Clustered index: table sorted by index (one per table); non-clustered: separate structure.',
+      'Primary key automatically gets an index in most DBMS.',
+      'Too many indexes waste storage and slow writes.',
+    ],
+    interview:
+      'Follow-up: "Har column par index kyun nahi lagate?" — write slow hota hai aur storage badhta hai. Composite index me column order matter karta hai (leftmost prefix rule).',
+  },
 ];
 
 // Subject list UI chips ke liye

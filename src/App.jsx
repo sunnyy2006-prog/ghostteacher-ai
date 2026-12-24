@@ -179,7 +179,13 @@ export default function App() {
     // Pehle backend AI se puchho (Vercel serverless /api/chat).
     // Agar backend na ho (local dev / static hosting), to neeche
     // built-in topic engine fallback chalega.
-    try {
+    // Free-tier AI kabhi-kabhi ek pal ke liye busy hota hai, isliye
+    // fallback se pehle ek auto-retry 3 second baad karte hain.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 35000);
       const res = await fetch('/api/chat', {
@@ -231,8 +237,9 @@ export default function App() {
       } else {
         clearTimeout(timer);
       }
-    } catch {
-      // backend unavailable / timeout — fallback below
+      } catch {
+        // backend unavailable / timeout — retry, phir fallback below
+      }
     }
 
     const topic = findTopic(q);

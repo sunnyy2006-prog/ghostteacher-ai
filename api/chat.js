@@ -106,7 +106,7 @@ async function attempt({ apiKey, model, stream, body, controllers }) {
 // and once without the thinking option if a model rejects it (400).
 async function acquire({ apiKey, stream, question, level, history }) {
   let withThinking = true;
-  let retried503 = false;
+  let busyRetries = 0;
   let lastError = { status: 0, message: '' };
 
   for (;;) {
@@ -153,9 +153,9 @@ async function acquire({ apiKey, stream, question, level, history }) {
       withThinking = false;
       continue;
     }
-    if (!retried503 && errors.some((e) => e.status === 503)) {
-      retried503 = true;
-      await delay(2000);
+    if (busyRetries < 2 && errors.some((e) => e.status === 503 || e.status === 429)) {
+      busyRetries += 1;
+      await delay(busyRetries === 1 ? 2000 : 5000);
       continue;
     }
     throw lastError;
