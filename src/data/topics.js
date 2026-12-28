@@ -1,4 +1,4 @@
-// GhostTeacher knowledge base.
+// ConceptAI knowledge base (built-in topic library).
 // Har topic ke teen level hain:
 //  - simple:    "Bacche jaisa samjhao" (real-life analogy ke saath)
 //  - exam:      exam-ready points (array)
