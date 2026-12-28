@@ -1,59 +1,63 @@
-# 👻 GhostTeacher AI
+# ConceptAI — Hinglish Learning Assistant
 
-**Jo teacher class me nahi samjhata, wo yahan Hinglish me samjhayega.**
+**Hinglish me samjho, bina dare.**
 
-GhostTeacher AI is an AI-powered Hinglish learning assistant built for B.Tech
+ConceptAI is an AI-powered Hinglish learning assistant built for B.Tech
 students. Ask a doubt in Hindi, Hinglish or English — like
-*"bhai deadlock samjhao"* — and GhostTeacher explains it with a real-life
-analogy, at the depth you choose: **Bacche jaisa samjhao** (super simple),
-**Exam answer** (structured points), or **Interview level** (deep explanation
-with follow-up thinking).
+*"deadlock samjhao"* — and ConceptAI explains it with a real-life analogy,
+at the depth you choose: **Bacche jaisa samjhao** (super simple),
+**Exam answer** (structured points), or **Interview level** (deep
+explanation with follow-up thinking).
 
 Built by **Sudhanshu Tomar**, B.Tech CSE (AI & ML) student, as a major project.
 
-**🔴 Live demo:** [ghostteacher-ai.vercel.app](https://ghostteacher-ai.vercel.app)
+**Live demo:** [ghostteacher-ai.vercel.app](https://ghostteacher-ai.vercel.app)
+(the deployment URL still carries the project's earlier name; the product is
+now ConceptAI)
 
-## ✨ Features
+## Features
 
-- **Hinglish doubt chat** — ask in Hindi / Hinglish / English; answers come
-  with real-life analogies, not textbook copy-paste.
+- **Hinglish doubt chat** — ask in Hindi / Hinglish / English; answers stream
+  in word-by-word with real-life analogies, not textbook copy-paste.
 - **3 explanation levels** — *Bacche jaisa samjhao*, *Exam answer*, and
   *Interview level* for the same topic.
-- **14 core B.Tech topics** — DSA (recursion, linked list, stack & queue,
-  sorting), DBMS (normalization, SQL joins), OS (deadlock, paging),
-  Computer Networks (TCP vs UDP, OSI model), ML (overfitting, gradient
-  descent), JavaScript (closures & promises) and OOP pillars — each with
-  analogy, exam points, interview notes and code where relevant.
+- **23 curated topics** across DSA, DBMS, Operating System, Computer
+  Networks, Machine Learning, JavaScript/React, OOP, Science, History and
+  GK/Polity — each with an analogy, exam points, interview notes and code
+  where relevant.
 - **Real AI answers** — open-ended questions are answered by Google Gemini
   through a secure serverless backend (`/api/chat` on Vercel). The API key
   stays on the server and is never exposed to visitors.
-- **Honest fallback** — if the AI is busy or unavailable, GhostTeacher falls
-  back to its built-in topic library instead of breaking.
-- **Quiz mode** — subject-wise MCQs (DSA, DBMS, OS, ML) with instant
-  feedback and Hinglish explanations for every answer.
+- **Honest fallback** — if the AI is busy or unavailable, ConceptAI falls
+  back to its built-in topic library instead of breaking or guessing.
+- **Quiz mode** — subject-wise MCQs (DSA, DBMS, Operating System, Machine
+  Learning — 20 questions) with instant feedback and Hinglish explanations.
 - **Bookmarks & doubt history** — save topics for revision; everything
   persists in `localStorage`, no login needed.
 - **Voice output** — listen to any explanation using the browser's
-  SpeechSynthesis API.
+  SpeechSynthesis API (Hindi voice preferred when available).
+- **Premium dark UI** — glassmorphism, aurora gradients, subtle 3D
+  tilt/parallax hero card and smooth animations, fully responsive on phone
+  and laptop, with `prefers-reduced-motion` support.
 
-## 🛠 Tech Stack
+## Tech Stack
 
-| Layer    | Technology                                  |
-| -------- | ------------------------------------------- |
-| Frontend | React 18 + Vite                             |
-| Styling  | Plain CSS (dark magical-classroom theme)    |
+| Layer    | Technology                                   |
+| -------- | -------------------------------------------- |
+| Frontend | React 18 + Vite                              |
+| Styling  | Plain CSS (dark glassmorphism, no framework) |
 | AI       | Google Gemini via Vercel serverless function |
-| Fallback | Built-in topic-matching engine (14 topics)  |
-| Hosting  | Vercel                                      |
-| Storage  | Browser `localStorage` (bookmarks, history) |
-| Voice    | Web Speech API (`speechSynthesis`)          |
+| Fallback | Built-in topic-matching engine (23 topics)   |
+| Hosting  | Vercel                                       |
+| Storage  | Browser `localStorage` (bookmarks, history)  |
+| Voice    | Web Speech API (`speechSynthesis`)           |
 
 > **How it works:** questions first go to the Gemini-powered backend for a
 > full AI answer in Hinglish. If the backend is unreachable or rate-limited,
 > the app automatically falls back to its curated on-device topic engine, so
 > students always get an answer.
 
-## 🚀 How to Run
+## How to Run
 
 ```bash
 # 1. Clone the repo
@@ -67,7 +71,9 @@ npm install
 npm run dev
 ```
 
-Then open the URL Vite prints (usually `http://localhost:5173`).
+Then open the URL Vite prints (usually `http://localhost:5173`). In local
+dev there is no `/api/chat` backend, so answers come from the built-in topic
+library — exactly the production fallback path.
 
 To build for production:
 
@@ -76,10 +82,10 @@ npm run build     # output in dist/
 npm run preview   # preview the production build
 ```
 
-## 🏗 Architecture
+## Architecture
 
 ```
-ghostteacher-ai/
+conceptai/
 ├── api/
 │   └── chat.js             # Serverless Gemini backend (key stays server-side)
 ├── index.html              # Vite entry page
@@ -88,9 +94,9 @@ ghostteacher-ai/
 └── src/
     ├── main.jsx            # React entry point
     ├── App.jsx             # Chat UI, quiz, revision, matching engine
-    ├── styles.css          # Dark magical-classroom theme
+    ├── styles.css          # Dark glassmorphism theme, tilt/parallax, motion
     └── data/
-        ├── topics.js       # Knowledge base: 14 topics x 3 levels
+        ├── topics.js       # Knowledge base: 23 topics x 3 levels
         └── quiz.js         # MCQ bank: 4 subjects x 5 questions
 ```
 
@@ -99,7 +105,7 @@ ghostteacher-ai/
 1. The question is sent to `/api/chat`, a Vercel serverless function that
    calls Google Gemini with a Hinglish-teacher system prompt at the selected
    explanation level. The API key lives only in a server environment
-   variable.
+   variable. The answer streams back word-by-word.
 2. The AI answer is rendered with formatted headings, bullet points and
    code blocks, with listen (voice) and copy actions.
 3. If the backend is busy or unavailable, the built-in topic engine answers
@@ -110,17 +116,7 @@ ghostteacher-ai/
 `src/data/topics.js` with `title`, `subject`, `keywords`, `analogy`,
 `simple`, `exam`, `interview` and optional `code`.
 
-## 📸 Screenshots
-
-<!-- Add real screenshots here after running the app, e.g.:
-![GhostTeacher chat](docs/screenshot-chat.png)
-![Quiz mode](docs/screenshot-quiz.png)
--->
-
-_Screenshots coming soon — run the app locally to see the dark
-magical-classroom UI, floating ghost mascot, chat, quiz and revision tabs._
-
-## 🔮 Future Scope
+## Future Scope
 
 - Photo doubt solving: upload a question photo, extract text with OCR,
   then explain it.
@@ -131,7 +127,7 @@ magical-classroom UI, floating ghost mascot, chat, quiz and revision tabs._
 - Hindi voice input (speech-to-text) so students can simply speak a doubt.
 - User accounts with cloud sync of bookmarks, history and quiz scores.
 
-## 👨‍💻 Author
+## Author
 
 **Sudhanshu Tomar** — B.Tech CSE (AI & ML), Lloyd Institute of Engineering
 and Technology (expected 2028)
@@ -140,19 +136,20 @@ and Technology (expected 2028)
 - Portfolio: [sudhanshu.engineer](https://www.sudhanshu.engineer)
 - LinkedIn: [linkedin.com/in/sudhanshu-tomar-3b922b312](https://www.linkedin.com/in/sudhanshu-tomar-3b922b312)
 
-## 📄 License
+## License
 
 MIT — see [LICENSE](LICENSE).
 
 ## Deploy with AI backend (Vercel)
 
-The chat calls a serverless function at `/api/chat` that talks to Google Gemini.
-The API key stays on the server — it is never exposed to visitors.
+The chat calls a serverless function at `/api/chat` that talks to Google
+Gemini. The API key stays on the server — it is never exposed to visitors.
 
-1. Get a free Gemini API key: https://aistudio.google.com/apikey
-2. Go to https://vercel.com/new and import this GitHub repository.
-3. In **Environment Variables**, add `GEMINI_API_KEY` with your key.
-4. Click **Deploy**. Vercel builds the Vite app and the `/api/chat` function together.
+1. Push this code to the GitHub repository connected to the Vercel project.
+2. In the Vercel project, confirm **Environment Variables** contains
+   `GEMINI_API_KEY` (free key: https://aistudio.google.com/apikey).
+3. Deploy (Vercel auto-deploys on push, or use **Deployments → Redeploy**).
+   Vercel builds the Vite app and the `/api/chat` function together.
 
-Without the key (or on static-only hosting), the app automatically falls back
-to its built-in topic engine, so it never breaks.
+Without the key (or on static-only hosting), the app automatically falls
+back to its built-in topic engine, so it never breaks.
