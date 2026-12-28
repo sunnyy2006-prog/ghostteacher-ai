@@ -1,4 +1,4 @@
-// GhostTeacher AI backend — Vercel serverless function.
+// ConceptAI backend — Vercel serverless function.
 // The Gemini API key lives ONLY in the GEMINI_API_KEY environment variable
 // on the server. It is never sent to the browser.
 //
@@ -32,7 +32,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function buildBody({ question, level, history }, withThinking) {
   const systemPrompt = [
-    'You are GhostTeacher, a friendly AI teacher for Indian students.',
+    'You are ConceptAI, a friendly Hinglish learning assistant for Indian students.',
     'Always reply in Hinglish (Hindi written in Roman script, mixed with English technical terms).',
     'Use real-life examples. Be accurate; if unsure, say so honestly instead of guessing.',
     'Format with short paragraphs and bullet points using "- ". Keep answers under 170 words unless code is needed. Start answering immediately, be quick and to the point.',
