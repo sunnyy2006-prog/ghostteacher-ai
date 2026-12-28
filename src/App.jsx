@@ -3,17 +3,17 @@ import { TOPICS, SUBJECTS } from './data/topics.js';
 import { QUIZZES } from './data/quiz.js';
 
 // ---------------------------------------------------------------
-// GhostTeacher AI
-// Hinglish me B.Tech subjects samjhane wala AI teacher.
+// ConceptAI — Hinglish Learning Assistant
+// Hinglish me B.Tech subjects samjhane wala AI learning assistant.
 // Doubt matching ek transparent keyword/NLP-style engine se hoti
 // hai (koi fake "cloud AI" claim nahi) — topic mile to teen level
 // me jawab, na mile to imaandaar fallback + related topic chips.
 // ---------------------------------------------------------------
 
 const LEVELS = [
-  { id: 'simple', label: 'Bacche jaisa samjhao' },
-  { id: 'exam', label: 'Exam answer' },
-  { id: 'interview', label: 'Interview level' },
+  { id: 'simple', label: 'Bacche jaisa samjhao', hint: 'Real-life example ke saath, bilkul simple' },
+  { id: 'exam', label: 'Exam answer', hint: 'Definition, key points, conclusion' },
+  { id: 'interview', label: 'Interview level', hint: 'Trade-offs aur follow-up questions' },
 ];
 
 // localStorage helpers (bookmarks + history persist karne ke liye)
@@ -24,6 +24,11 @@ function load(key, fallback) {
   } catch {
     return fallback;
   }
+}
+function loadMigrated(newKey, oldKey, fallback) {
+  const current = load(newKey, null);
+  if (current !== null) return current;
+  return load(oldKey, fallback);
 }
 function save(key, value) {
   try {
@@ -121,17 +126,42 @@ export default function App() {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([
     {
-      from: 'ghost',
-      text: 'Namaste bhai, main GhostTeacher hoon 👻 Kuch bhi puchho — B.Tech doubt, maths, science, history, career — main Hinglish me example ke saath samjhaunga. Neeche example chips bhi hain, ek tap karke try karo!',
+      from: 'assistant',
+      text: 'Namaste! Main **ConceptAI** hoon — aapka Hinglish learning assistant. B.Tech doubt, maths, science, history ya career, kuch bhi puchho; main real-life example ke saath samjhaunga. Neeche example topics bhi hain, ek tap karke try karo.',
     },
   ]);
   const [thinking, setThinking] = useState(false);
-  const [bookmarks, setBookmarks] = useState(() => load('gt-bookmarks', []));
-  const [history, setHistory] = useState(() => load('gt-history', []));
+  const [bookmarks, setBookmarks] = useState(() => loadMigrated('conceptai-bookmarks', 'gt-bookmarks', []));
+  const [history, setHistory] = useState(() => loadMigrated('conceptai-history', 'gt-history', []));
   const chatEndRef = useRef(null);
+  const heroRef = useRef(null);
 
-  useEffect(() => save('gt-bookmarks', bookmarks), [bookmarks]);
-  useEffect(() => save('gt-history', history), [history]);
+  // Hero par subtle 3D tilt + parallax (sirf pointer devices par;
+  // reduced-motion users ke liye band).
+  function handleHeroMove(e) {
+    const el = heroRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--tilt-x', `${(-y * 7).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(x * 9).toFixed(2)}deg`);
+    el.style.setProperty('--par-x', `${(x * 26).toFixed(1)}px`);
+    el.style.setProperty('--par-y', `${(y * 26).toFixed(1)}px`);
+  }
+  function resetHeroTilt() {
+    const el = heroRef.current;
+    if (!el) return;
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
+    el.style.setProperty('--par-x', '0px');
+    el.style.setProperty('--par-y', '0px');
+  }
+
+  const totalQuizQuestions = QUIZZES.reduce((n, q) => n + q.questions.length, 0);
+
+  useEffect(() => save('conceptai-bookmarks', bookmarks), [bookmarks]);
+  useEffect(() => save('conceptai-history', history), [history]);
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, tab]);
@@ -217,7 +247,7 @@ export default function App() {
           if (!chunk) continue;
           if (!answer) {
             setThinking(false);
-            setMessages((m) => [...m, { from: 'ghost', id: streamId, text: chunk }]);
+            setMessages((m) => [...m, { from: 'assistant', id: streamId, text: chunk }]);
           } else {
             setMessages((m) =>
               m.map((msg) =>
@@ -248,8 +278,8 @@ export default function App() {
       setMessages((m) => [
         ...m,
         {
-          from: 'ghost',
-          text: 'Bhai, AI abhi busy hai aur ye topic meri library me bhi nahi hai, aur main jhootha jawab nahi dunga. Neeche diye topics me se koi chun lo, ya sawal dusre shabdon me puchho — jaise "deadlock", "normalization", "tcp udp".',
+          from: 'assistant',
+          text: 'AI abhi busy hai aur ye topic meri built-in library me bhi nahi hai — aur main guess karke galat jawab nahi dunga. Neeche diye topics me se koi chun lo, ya sawal dusre shabdon me puchho — jaise "deadlock", "normalization", "tcp udp".',
           suggestions: TOPICS.slice(0, 6),
         },
       ]);
@@ -260,7 +290,7 @@ export default function App() {
     setMessages((m) => [
       ...m,
       {
-        from: 'ghost',
+        from: 'assistant',
         topicId: topic.id,
         title: `${topic.title} (${topic.subject})`,
         body: answerFor(topic, level),
@@ -286,22 +316,85 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="hero">
-        <div className="ghost" aria-hidden="true">👻</div>
-        <h1>GhostTeacher AI</h1>
-        <p>Jo teacher class me nahi samjhata, wo yahan Hinglish me samjhayega.</p>
-        <div className="levels" role="tablist" aria-label="Explanation level">
-          {LEVELS.map((l) => (
-            <button
-              key={l.id}
-              className={level === l.id ? 'level active' : 'level'}
-              onClick={() => setLevel(l.id)}
-            >
-              {l.label}
-            </button>
-          ))}
+      <div className="bg" aria-hidden="true">
+        <div className="orb orb-a" />
+        <div className="orb orb-b" />
+        <div className="orb orb-c" />
+        <div className="grid-overlay" />
+      </div>
+
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo" aria-hidden="true">C</span>
+          <span className="brand-text">
+            <strong>ConceptAI</strong>
+            <small>Hinglish Learning Assistant</small>
+          </span>
         </div>
+        <a
+          className="topbar-link"
+          href="https://github.com/sunnyy2006-prog/ghostteacher-ai"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub
+        </a>
       </header>
+
+      <section
+        className="hero"
+        ref={heroRef}
+        onMouseMove={handleHeroMove}
+        onMouseLeave={resetHeroTilt}
+      >
+        <div className="hero-copy">
+          <p className="eyebrow">Hinglish me samjho, bina dare</p>
+          <h1>
+            ConceptAI
+            <span className="hero-sub">Hinglish Learning Assistant</span>
+          </h1>
+          <p className="hero-lede">
+            Jo concept class me clear nahi hua, wo yahan real-life example ke
+            saath Hinglish me samjho — simple, exam-ready, ya interview level par.
+          </p>
+          <div className="levels" role="tablist" aria-label="Explanation level">
+            {LEVELS.map((l) => (
+              <button
+                key={l.id}
+                role="tab"
+                aria-selected={level === l.id}
+                className={level === l.id ? 'level active' : 'level'}
+                onClick={() => setLevel(l.id)}
+              >
+                <span className="level-label">{l.label}</span>
+                <span className="level-hint">{l.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="hero-card" aria-label="ConceptAI me kya-kya hai">
+          <div className="hero-card-head">
+            <span className="logo small" aria-hidden="true">C</span>
+            <div>
+              <strong>Ek doubt, teen depth</strong>
+              <small>Level upar se chuno, jawab usi style me milega</small>
+            </div>
+          </div>
+          <ul className="hero-features">
+            <li><span>AI doubt chat</span><small>Hindi / Hinglish / English — jaise bolo, waise puchho</small></li>
+            <li><span>Built-in topic library</span><small>{TOPICS.length} curated topics — AI busy ho to bhi jawab milega</small></li>
+            <li><span>Quiz mode</span><small>{QUIZZES.length} subjects, {totalQuizQuestions} MCQs, turant feedback</small></li>
+            <li><span>Voice + revision</span><small>Jawab suno, bookmark karo, history se revise karo</small></li>
+          </ul>
+          <div className="hero-stats">
+            <div><strong>{TOPICS.length}</strong><small>Topics</small></div>
+            <div><strong>{SUBJECTS.length}</strong><small>Subjects</small></div>
+            <div><strong>{totalQuizQuestions}</strong><small>Quiz MCQs</small></div>
+            <div><strong>{bookmarks.length}</strong><small>Bookmarked</small></div>
+          </div>
+        </div>
+      </section>
 
       <nav className="tabs">
         <button className={tab === 'ask' ? 'active' : ''} onClick={() => setTab('ask')}>
@@ -330,7 +423,7 @@ export default function App() {
             {messages.map((msg, i) => (
               <div key={i} className={`bubble ${msg.from}`}>
                 {msg.title && <h3>{msg.title}</h3>}
-                {msg.text && (msg.from === 'ghost' ? <RichText text={msg.text} /> : <p>{msg.text}</p>)}
+                {msg.text && (msg.from === 'assistant' ? <RichText text={msg.text} /> : <p>{msg.text}</p>)}
                 {Array.isArray(msg.body) ? (
                   <ul>
                     {msg.body.map((point, j) => (
@@ -351,15 +444,15 @@ export default function App() {
                     ))}
                   </div>
                 )}
-                {msg.from === 'ghost' && msg.text && (
+                {msg.from === 'assistant' && msg.text && (
                   <div className="actions">
-                    <button onClick={() => speak(msg.text.replace(/\*\*/g, ''))}>🔊 Suno</button>
-                    <button onClick={() => navigator.clipboard?.writeText(msg.text)}>📋 Copy</button>
+                    <button onClick={() => speak(msg.text.replace(/\*\*/g, ''))}>Suno</button>
+                    <button onClick={() => navigator.clipboard?.writeText(msg.text)}>Copy</button>
                   </div>
                 )}
                 {msg.topicId && (
                   <div className="actions">
-                    <button onClick={() => speak(msg.body)}>🔊 Suno</button>
+                    <button onClick={() => speak(msg.body)}>Suno</button>
                     <button onClick={() => toggleBookmark(msg.topicId)}>
                       {bookmarks.includes(msg.topicId) ? '★ Saved' : '☆ Bookmark'}
                     </button>
@@ -368,9 +461,9 @@ export default function App() {
               </div>
             ))}
             {thinking && (
-              <div className="bubble ghost thinking" aria-live="polite">
+              <div className="bubble assistant thinking" aria-live="polite">
                 <span className="dot" /><span className="dot" /><span className="dot" />
-                <span className="thinking-text">GhostTeacher soch raha hai…</span>
+                <span className="thinking-text">ConceptAI soch raha hai…</span>
               </div>
             )}
             <div ref={chatEndRef} />
@@ -386,7 +479,7 @@ export default function App() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Apna doubt likho… jaise: bhai deadlock samjhao"
+              placeholder="Apna doubt likho — jaise: deadlock samjhao"
               aria-label="Apna doubt likho"
             />
             <button type="submit" disabled={thinking || !input.trim()}>
@@ -487,7 +580,7 @@ function Quiz() {
           </h2>
           <p>
             {score === quiz.questions.length
-              ? 'Full marks bhai, GhostTeacher khush hai! 👻'
+              ? 'Full marks! Concept bilkul clear hai.'
               : score >= quiz.questions.length / 2
                 ? 'Badhiaya hai, thodi aur practice kar lo.'
                 : 'Koi baat nahi, topics dobara padh kar phir try karo.'}
@@ -517,7 +610,7 @@ function Quiz() {
           {picked !== null && (
             <>
               <p className="explanation">
-                {picked === question.answer ? '✅ Sahi jawab! ' : '❌ Galat. '}
+                {picked === question.answer ? 'Sahi jawab! ' : 'Galat. '}
                 {question.explanation}
               </p>
               <button className="primary" onClick={next}>
@@ -537,7 +630,7 @@ function Quiz() {
 function Revision({ bookmarkedTopics, history, onAsk, onRemove }) {
   return (
     <main>
-      <h2>⭐ Bookmarked Topics</h2>
+      <h2>Bookmarked Topics</h2>
       {bookmarkedTopics.length === 0 ? (
         <p className="muted">
           Abhi kuch bookmark nahi hai. Doubt ke jawab par ☆ Bookmark dabao, topic yahan
@@ -558,7 +651,7 @@ function Revision({ bookmarkedTopics, history, onAsk, onRemove }) {
         ))
       )}
 
-      <h2>🕘 Doubt History</h2>
+      <h2>Doubt History</h2>
       {history.length === 0 ? (
         <p className="muted">Abhi koi doubt nahi puchha hai.</p>
       ) : (
